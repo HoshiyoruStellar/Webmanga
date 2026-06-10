@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class OrderController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('auth')->except(['processCheckout']);
+    }
+
+    public function create()
+    {
+        return redirect()->route('backend.order.index')->with('info', 'Pembuatan pesanan backend belum tersedia. Gunakan checkout frontend.');
+    }
+
+    public function store(Request $request)
+    {
+        return redirect()->route('backend.order.index')->with('info', 'Pembuatan pesanan backend belum tersedia. Gunakan checkout frontend.');
+    }
+
+    public function processCheckout(Request $request)
+    {
+        $request->validate([
+            'customer_name' => 'required|string|max:255',
+            'table_number' => 'nullable|string|max:50',
+            'phone' => 'required|string|max:25',
+            'location' => 'required|string|max:255',
+            'notes' => 'nullable|string|max:500',
+            'cart_json' => 'required|json',
+        ]);
+
+        $sessionCart = session()->get('cart', []);
+        $submittedCart = json_decode($request->input('cart_json'), true);
+        if (!is_array($submittedCart) || empty($submittedCart)) {
+            return back()->withErrors(['cart' => 'Data keranjang tidak valid.']);
+        }
+
+        if (!empty($sessionCart)) {
+            $sessionItemIds = collect($sessionCart)->pluck('id')->sort()->values()->all();
+            $submittedItemIds = collect($submittedCart)->pluck('id')->sort()->values()->all();
+            if ($sessionItemIds !== $submittedItemIds) {
+                return back()->withErrors(['cart' => 'Keranjang sesi tidak sesuai dengan checkout. Silakan muat ulang halaman.']);
+            }
+        }
+
+        $totalPrice = 0;
+
+        foreach ($submittedCart as $item) {
+            $product = Product::find($item['id'] ?? 0);
+            if (!$product) {
+                return back()->withErrors(['cart' => 'Produk dalam keranjang tidak ditemukan.']);
+            }
+
+            $qty = max(1, (int) ($item['quantity'] ?? 1));
+            $itemTotal = $product->price * $qty;
+
+            if (!empty($item['addons']) && is_array($item['addons'])) {
+                foreach ($item['addons'] as $addon) {
+                    $addonPrice = isset($addon['price']) ? (int) $addon['price'] : 0;
+                    $itemTotal += $addonPrice;
+                }
+            }
+
+            $totalPrice += $itemTotal;
+        }
+
+        $order = Order::create([
+            'customer_name' => $request->input('customer_name'),
+            'table_number' => $request->input('table_number'),
+            'phone' => $request->input('phone'),
+            'location' => $request->input('location'),
+            'notes' => $request->input('notes'),
+            'cart' => $submittedCart,
+            'status' => 'pending',
+            'total' => $totalPrice,
+            'total_price' => $totalPrice,
+        ]);
+
+        foreach ($submittedCart as $item) {
+            $product = Product::find($item['id'] ?? 0);
+            $qty = max(1, (int) ($item['quantity'] ?? 1));
+            $itemSubtotal = $product->price * $qty;
+
+            if (!empty($item['addons']) && is_array($item['addons'])) {
+                foreach ($item['addons'] as $addon) {
+                    $addonPrice = isset($addon['price']) ? (int) $addon['price'] : 0;
+                    $itemSubtotal += $addonPrice;
+                }
+            }
+
+            OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $product->id,
+                'qty' => $qty,
+                'subtotal' => $itemSubtotal,
+            ]);
+        }
+
+        session()->forget('cart');
+
+        return redirect()->route('checkout')->with('checkout_success', 'Pesanan #' . $order->id . ' berhasil diproses. Terima kasih!');
+    }
+
+    public function index()
+    {
+        $orders = Order::orderBy('created_at', 'desc')->paginate(15);
+        return view('backend.orders.index', compact('orders'));
+    }
+
+    public function show(Order $order)
+    {
+        return view('backend.orders.show', compact('order'));
+    }
+
+    public function edit(Order $order)
+    {
+        return view('backend.orders.edit', compact('order'));
+    }
+
+    public function update(Request $request, Order $order)
+    {
+        $request->validate([
+            'status' => 'required|in:pending,confirmed,preparing,on_the_way,delivered,cancelled',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $order->update([
+            'status' => $request->status,
+        ]);
+
+        return redirect()->route('backend.order.show', $order)->with('success', 'Status pesanan berhasil diperbarui.');
+    }
+
+    public function destroy(Order $order)
+    {
+        $order->delete();
+        return redirect()->route('backend.order.index')->with('success', 'Pesanan berhasil dihapus.');
+    }
+}

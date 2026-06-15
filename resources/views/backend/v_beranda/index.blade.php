@@ -7,7 +7,7 @@
             <p class="text-gray-300 mt-1">Ringkasan pesanan restoran Shoku X.</p>
         </div>
         <div class="flex flex-wrap gap-3">
-            <a href="#" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded shadow">Manage Users</a>
+            <a href="{{ route('backend.laporan.cetak') }}" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded shadow">🖨️ Cetak Laporan</a>
             <a href="{{ route('v1.shop') }}" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded shadow">View Store</a>
         </div>
     </div>
@@ -52,7 +52,16 @@
                         @foreach($recentOrders as $order)
                             <tr class="border-b border-gray-700 hover:bg-white/5">
                                 <td class="py-3 text-gray-200">#{{ $order->id ?? '-' }}</td>
-                                <td class="py-3 text-gray-200">{{ $order->customer_name ?? 'Tanpa Nama' }} (Meja: {{ $order->table_number ?? '-' }})</td>
+                                <td class="py-3 text-gray-200">
+                                    @if(($order->order_type ?? 'dine_in') === 'delivery')
+                                        <div class="font-semibold text-rose-200">[Delivery] {{ $order->customer_name ?? 'Tanpa Nama' }}</div>
+                                        <div class="text-xs text-gray-400">WA: {{ $order->phone ?? '-' }}</div>
+                                        <div class="text-xs text-gray-400">Alamat: {{ $order->location ?? '-' }}</div>
+                                    @else
+                                        <div class="font-semibold text-emerald-200">[Dine In] {{ $order->customer_name ?? 'Tanpa Nama' }}</div>
+                                        <div class="text-xs text-gray-400">Meja: {{ $order->table_number ?? '-' }}</div>
+                                    @endif
+                                </td>
                                 <td class="py-3 text-gray-200">Rp {{ number_format((float)($order->total_price ?? $order->total ?? 0), 0, ',', '.') }}</td>
                                 <td class="py-3">
                                     <form action="{{ url('backend/order/update-status', $order->id) }}" method="POST" style="display: inline;">

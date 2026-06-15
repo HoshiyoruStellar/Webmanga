@@ -45,6 +45,7 @@
                 <h1 class="text-4xl font-bold italic text-white mr-4">Shoku <span class="text-red-400">X</span></h1>
                 <div class="hidden md:flex space-x-4 text-sm font-medium">
                     <a href="{{ route('backend.beranda') }}" class="hover:text-gray-300">Dashboard</a>
+                    <a href="{{ route('backend.product.index') }}" class="hover:text-gray-300">Manajemen Menu</a>
                     <a href="{{ route('backend.user.index') }}" class="hover:text-gray-300">Users</a>
                     <a href="{{ url('/shop') }}" class="hover:text-gray-300">Frontend</a>
                     <form method="POST" action="{{ route('backend.logout') }}" class="inline">

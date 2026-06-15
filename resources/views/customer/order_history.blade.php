@@ -30,7 +30,13 @@
                                     <td><strong>#{{ $order->id }}</strong></td>
                                     <td>{{ $order->created_at->format('d M Y H:i') }}</td>
                                     <td>Rp {{ number_format($order->total, 0, ',', '.') }}</td>
-                                    <td><span class="badge bg-{{ $statusColors[$order->status] ?? 'secondary' }}">{{ $statusLabel[$order->status] ?? $order->status }}</span></td>
+                                    <td>
+                                        <span class="badge bg-{{ $statusColors[$order->status] ?? 'secondary' }} mb-1">{{ $statusLabel[$order->status] ?? $order->status }}</span>
+                                        <br>
+                                        <span class="badge {{ ($order->order_type ?? 'dine_in') === 'delivery' ? 'bg-info text-dark' : 'bg-success' }}">
+                                            {{ ($order->order_type ?? 'dine_in') === 'delivery' ? 'Delivery' : 'Dine In' }}
+                                        </span>
+                                    </td>
                                     <td><a href="{{ route('backend.order.show', $order) }}" class="btn btn-sm btn-outline-primary">Detail</a></td>
                                 </tr>
                             @endforeach

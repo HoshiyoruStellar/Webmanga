@@ -77,6 +77,8 @@
                     <strong>{{ auth()->user()->nama }}</strong>, selamat datang kembali!
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="{{ route('promo') }}" class="btn btn-sm btn-outline-danger">Promo</a>
+                    <a href="{{ route('order.history') }}" class="btn btn-sm btn-outline-success">Riwayat Order</a>
                     <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-primary">My Profile</a>
                     <form id="frontend-logout-form" action="{{ route('logout') }}" method="POST" class="d-inline">
                         @csrf
@@ -86,8 +88,9 @@
             </div>
         @endauth
         @guest
-            <div class="d-flex justify-content-end mb-3">
+            <div class="d-flex justify-content-end gap-2 mb-3">
                 <a href="{{ route('login') }}" class="btn btn-sm btn-primary">Login</a>
+                <a href="{{ route('register') }}" class="btn btn-sm btn-outline-danger">Daftar</a>
             </div>
         @endguest
     </div>

@@ -29,8 +29,13 @@
                         </div>
                     </form>
 
+                    @if(session('success'))
+                        <div class="alert alert-success">{{ session('success') }}</div>
+                    @endif
+
                     <div class="mt-4 text-center text-muted">
                         <p>Login hanya untuk pelanggan yang ingin melihat promo atau riwayat pesanan.</p>
+                        <p class="mb-0">Belum punya akun? <a href="{{ route('register') }}" class="text-danger text-decoration-none fw-semibold">Daftar di sini</a></p>
                     </div>
                 </div>
             </div>

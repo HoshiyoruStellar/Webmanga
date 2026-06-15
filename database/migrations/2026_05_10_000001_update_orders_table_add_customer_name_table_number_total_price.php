@@ -21,6 +21,9 @@ return new class extends Migration
             if (!Schema::hasColumn('orders', 'total_price')) {
                 $table->integer('total_price')->nullable()->after('total');
             }
+            if (!Schema::hasColumn('orders', 'order_type')) {
+                $table->string('order_type')->default('dine_in')->after('customer_name');
+            }
         });
     }
 

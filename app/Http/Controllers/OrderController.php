@@ -28,9 +28,10 @@ class OrderController extends Controller
     {
         $request->validate([
             'customer_name' => 'required|string|max:255',
-            'table_number' => 'nullable|string|max:50',
-            'phone' => 'required|string|max:25',
-            'location' => 'required|string|max:255',
+            'order_type' => 'required|in:dine_in,delivery',
+            'table_number' => 'required_if:order_type,dine_in|string|max:50|nullable',
+            'phone' => 'required_if:order_type,delivery|string|max:25|nullable',
+            'location' => 'required_if:order_type,delivery|string|max:255|nullable',
             'notes' => 'nullable|string|max:500',
             'cart_json' => 'required|json',
         ]);
@@ -50,6 +51,16 @@ class OrderController extends Controller
         }
 
         $totalPrice = 0;
+        $phone = trim((string) $request->input('phone', ''));
+        $location = trim((string) $request->input('location', ''));
+
+        if ($phone === '') {
+            $phone = '-';
+        }
+
+        if ($location === '') {
+            $location = '-';
+        }
 
         foreach ($submittedCart as $item) {
             $product = Product::find($item['id'] ?? 0);
@@ -72,9 +83,10 @@ class OrderController extends Controller
 
         $order = Order::create([
             'customer_name' => $request->input('customer_name'),
+            'order_type' => $request->input('order_type', 'dine_in'),
             'table_number' => $request->input('table_number'),
-            'phone' => $request->input('phone'),
-            'location' => $request->input('location'),
+            'phone' => $phone,
+            'location' => $location,
             'notes' => $request->input('notes'),
             'cart' => $submittedCart,
             'status' => 'pending',

@@ -117,25 +117,42 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="table_number" class="form-label fw-bold">Nomor Meja (Opsional)</label>
-                        <input type="text" class="form-control" id="table_number" name="table_number" placeholder="Contoh: 12" value="{{ old('table_number') }}">
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="phone" class="form-label fw-bold">Nomor WhatsApp <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text">🇮🇩 +62</span>
-                            <input type="text" class="form-control" id="phone" name="phone" placeholder="812 xxxx xxxx" value="{{ old('phone') }}" required>
+                        <label class="form-label fw-bold">Tipe Pesanan</label>
+                        <div class="d-flex flex-wrap gap-3 mt-2">
+                            <label class="form-check-label border rounded-3 p-3" style="cursor:pointer; background:#fff; min-width:180px;">
+                                <input class="form-check-input me-2" type="radio" name="order_type" value="dine_in" checked>
+                                <strong>Dine In</strong><br>
+                                <small class="text-muted">Makan di tempat, pilih nomor meja.</small>
+                            </label>
+                            <label class="form-check-label border rounded-3 p-3" style="cursor:pointer; background:#fff; min-width:180px;">
+                                <input class="form-check-input me-2" type="radio" name="order_type" value="delivery">
+                                <strong>Delivery</strong><br>
+                                <small class="text-muted">Pesan antar ke alamat Anda.</small>
+                            </label>
                         </div>
-                        <small class="text-muted">Nomor ini akan digunakan untuk konfirmasi pesanan</small>
                     </div>
 
-                    <!-- Google Maps Location Picker -->
-                    <div class="mb-4">
-                        <label for="location" class="form-label fw-bold">Lokasi Pengiriman <span class="text-danger">*</span></label>
-                        <div id="checkout-map" style="width: 100%; height: 300px; border-radius: 12px; margin-bottom: 1rem; border: 1px solid #ddd;"></div>
-                        <input type="text" class="form-control" id="location" name="location" placeholder="Alamat akan terisi otomatis dari map..." value="{{ old('location') }}" required readonly style="border-radius: 12px;">
-                        <small class="text-muted">Klik pada map untuk memilih lokasi pengiriman</small>
+                    <div class="mb-4" id="dine-in-fields">
+                        <label for="table_number" class="form-label fw-bold">Nomor Meja <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="table_number" name="table_number" placeholder="Contoh: 12" value="{{ old('table_number') }}" required>
+                        <small class="text-muted">Wajib diisi untuk pesanan makan di tempat.</small>
+                    </div>
+
+                    <div id="delivery-fields" style="display:none;">
+                        <div class="mb-4">
+                            <label for="phone" class="form-label fw-bold">Nomor WhatsApp <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">🇮🇩 +62</span>
+                                <input type="text" class="form-control" id="phone" name="phone" placeholder="812 xxxx xxxx" value="{{ old('phone') }}">
+                            </div>
+                            <small class="text-muted">Nomor ini akan digunakan untuk konfirmasi pesanan.</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="location" class="form-label fw-bold">Alamat Pengiriman <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="location" name="location" placeholder="Contoh: Jl. Merdeka No. 10, Bandung" value="{{ old('location') }}" style="border-radius: 12px;">
+                            <small class="text-muted">Isi alamat lengkap untuk pengiriman.</small>
+                        </div>
                     </div>
 
                     <div class="mb-4">
@@ -143,7 +160,7 @@
                         <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Misal: jangan terlalu pedas, tanpa bawang, dll." style="border-radius: 12px;">{{ old('notes') }}</textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-danger btn-lg w-100 rounded-3" id="submit-btn">✓ Konfirmasi & Kirim Pesanan</button>
+                    <button type="button" class="btn btn-danger btn-lg w-100 rounded-3" id="submit-btn" onclick="openQrisModal()">✓ Konfirmasi & Kirim Pesanan</button>
                 </form>
             </div>
 
@@ -153,7 +170,7 @@
                 <ul class="small mb-0">
                     <li>✓ Tim kami akan menghubungi Anda via WhatsApp untuk konfirmasi pesanan</li>
                     <li>✓ Waktu pengiriman: 30-60 menit setelah konfirmasi</li>
-                    <li>✓ Pembayaran dilakukan saat pesanan tiba (Cash on Delivery)</li>
+                    <li>✓ Pembayaran didukung oleh QRIS (Gopay, OVO, Dana, Shopeepay).</li>
                     <li>✓ Pesanan tidak dapat dibatalkan setelah dikonfirmasi oleh admin</li>
                 </ul>
             </div>
@@ -216,6 +233,31 @@
 @push('scripts')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div id="qris-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:430px; background:#fff; border-radius:24px; box-shadow:0 20px 45px rgba(0,0,0,0.25); overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#d7263d,#f87171); color:#fff; padding:18px 20px;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h4 class="mb-1" style="font-size:1.05rem; font-weight:700;">Scan QRIS Untuk Membayar</h4>
+                    <p class="mb-0" style="font-size:0.92rem; opacity:0.95;">Bayar cepat lewat Dana, ShopeePay, Gopay, OVO</p>
+                </div>
+                <button type="button" onclick="closeQrisModal()" style="border:none; background:transparent; color:#fff; font-size:1.2rem; line-height:1;">×</button>
+            </div>
+        </div>
+        <div style="padding:18px 18px 14px; text-align:center;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=SHOKUX-DUMMY-QRIS" alt="QRIS Dummy" style="width:220px; height:220px; border-radius:16px; border:1px solid #e5e7eb; background:#fff; padding:8px;">
+            <div style="margin-top:12px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                <span style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:6px 10px; border-radius:999px; font-size:0.8rem; font-weight:600;">Dana</span>
+                <span style="background:#ecfeff; color:#0f766e; border:1px solid #a5f3fc; padding:6px 10px; border-radius:999px; font-size:0.8rem; font-weight:600;">ShopeePay</span>
+                <span style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; padding:6px 10px; border-radius:999px; font-size:0.8rem; font-weight:600;">Gopay</span>
+                <span style="background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; padding:6px 10px; border-radius:999px; font-size:0.8rem; font-weight:600;">OVO</span>
+            </div>
+            <p class="text-muted mb-3 mt-3" style="font-size:0.92rem;">Setelah transfer selesai, klik tombol di bawah untuk melanjutkan pesanan.</p>
+            <button type="button" class="btn btn-success btn-lg w-100 rounded-3" onclick="submitCheckoutForm()">Saya Sudah Bayar</button>
+        </div>
+    </div>
+</div>
 
 <script>
     // ============= Data & Constants =============
@@ -349,38 +391,64 @@
         updateTotalDisplay(); // Live calculation
     }
 
-    // ============= Map Initialization =============
-    let map, marker, selectedLocation;
+    function toggleOrderMode() {
+        const orderType = document.querySelector('input[name="order_type"]:checked')?.value || 'dine_in';
+        const dineInFields = document.getElementById('dine-in-fields');
+        const deliveryFields = document.getElementById('delivery-fields');
+        const tableInput = document.getElementById('table_number');
+        const phoneInput = document.getElementById('phone');
+        const locationInput = document.getElementById('location');
 
-    function initMap() {
-        // Default to Bandung
-        const defaultLat = -6.9271;
-        const defaultLng = 107.6062;
+        if (orderType === 'dine_in') {
+            dineInFields.style.display = 'block';
+            deliveryFields.style.display = 'none';
+            tableInput.required = true;
+            phoneInput.required = false;
+            locationInput.required = false;
+        } else {
+            dineInFields.style.display = 'none';
+            deliveryFields.style.display = 'block';
+            tableInput.required = false;
+            phoneInput.required = true;
+            locationInput.required = true;
+        }
+    }
 
-        map = L.map('checkout-map').setView([defaultLat, defaultLng], 13);
+    function openQrisModal() {
+        const form = document.getElementById('checkout-form');
+        if (form.reportValidity()) {
+            document.getElementById('qris-modal').style.display = 'flex';
+        }
+    }
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors',
-            maxZoom: 19,
-        }).addTo(map);
+    function closeQrisModal() {
+        document.getElementById('qris-modal').style.display = 'none';
+    }
 
-        marker = L.marker([defaultLat, defaultLng]).addTo(map);
-        selectedLocation = { lat: defaultLat, lng: defaultLng, address: 'Bandung, Indonesia' };
-        locationInput.value = selectedLocation.address;
+    function buildCartData() {
+        return cart.map(item => ({
+            id: item.id,
+            slug: item.slug,
+            title: item.title,
+            price: item.price,
+            quantity: item.quantity,
+            addons: item.addons || [],
+        }));
+    }
 
-        // Click to add marker
-        map.on('click', function(e) {
-            const lat = e.latlng.lat;
-            const lng = e.latlng.lng;
+    function populateCartJson() {
+        cartJsonInput.value = JSON.stringify(buildCartData());
+    }
 
-            if (marker) map.removeLayer(marker);
-            marker = L.marker([lat, lng]).addTo(map);
+    function submitCheckoutForm() {
+        if (cart.length === 0) {
+            alert('Keranjang kosong!');
+            return;
+        }
 
-            selectedLocation = { lat: lat, lng: lng };
-            
-            // Reverse geocoding (simple fallback)
-            locationInput.value = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
-        });
+        populateCartJson();
+        closeQrisModal();
+        document.getElementById('checkout-form').submit();
     }
 
     // ============= Form Submission =============
@@ -392,16 +460,7 @@
             return;
         }
 
-        const cartData = cart.map(item => ({
-            id: item.id,
-            slug: item.slug,
-            title: item.title,
-            price: item.price,
-            quantity: item.quantity,
-            addons: item.addons || [],
-        }));
-
-        cartJsonInput.value = JSON.stringify(cartData);
+        populateCartJson();
 
         document.getElementById('submit-btn').disabled = true;
         document.getElementById('submit-btn').textContent = '⏳ Mengirim...';
@@ -411,9 +470,13 @@
 
     // ============= Initialization =============
     window.addEventListener('DOMContentLoaded', function() {
-        initMap();
         attachAddonListeners();
         renderSummary();
+        toggleOrderMode();
+
+        document.querySelectorAll('input[name="order_type"]').forEach(radio => {
+            radio.addEventListener('change', toggleOrderMode);
+        });
 
         if (checkoutSuccess) {
             localStorage.removeItem('shokux-cart');

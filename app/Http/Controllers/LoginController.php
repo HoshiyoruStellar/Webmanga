@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -69,6 +70,35 @@ class LoginController extends Controller
     public function loginFrontend()
     {
         return view('auth.login');
+    }
+
+    public function registerFrontend()
+    {
+        return view('auth.register');
+    }
+
+    public function storeFrontend(Request $request)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:user,email',
+            'hp' => 'required|string|min:10|max:15',
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'email.unique' => 'Email ini sudah terdaftar, silakan gunakan email lain.',
+            'password.min' => 'Password minimal 8 karakter.',
+        ]);
+
+        User::create([
+            'nama' => $validated['nama'],
+            'email' => $validated['email'],
+            'hp' => $validated['hp'],
+            'password' => bcrypt($validated['password']),
+            'role' => '0',
+            'status' => '1',
+        ]);
+
+        return redirect()->route('login')->with('success', '✓ Akun pelanggan berhasil dibuat. Silakan login.');
     }
 
     public function authenticateFrontend(Request $request)

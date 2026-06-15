@@ -10,7 +10,8 @@
                 <h1 class="display-5 fw-bold mb-3">Selamat datang di restoran Jepang modern kami.</h1>
                 <p class="lead mb-4">Nikmati ramen, sushi, dan minuman segar yang diracik dengan cita rasa otentik dan cepat saji.</p>
                 <a href="{{ route('v1.shop') }}" class="btn btn-light btn-lg me-2">Lihat Menu</a>
-                <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg">Masuk Pelanggan</a>
+                <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg me-2">Masuk Pelanggan</a>
+                <a href="{{ route('register') }}" class="btn btn-light btn-lg">Daftar Pelanggan</a>
             </div>
         </div>
         <div class="col-lg-6">

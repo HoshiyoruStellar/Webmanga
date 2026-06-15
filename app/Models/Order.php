@@ -12,6 +12,7 @@ class Order extends Model
 
     protected $fillable = [
         'customer_name',
+        'order_type',
         'table_number',
         'phone',
         'location',

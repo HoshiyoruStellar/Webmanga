@@ -38,6 +38,17 @@ class BerandaController extends Controller
         return view('backend.v_beranda.index', compact('dashboard', 'recentOrders'));
     }
 
+    public function cetakLaporan()
+    {
+        $orders = Order::whereIn('status', ['delivered', 'completed', 'settled'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $grandTotal = $orders->sum('total_price');
+
+        return view('backend.v_beranda.cetak', compact('orders', 'grandTotal'));
+    }
+
     public function updateOrderStatus(Request $request, $orderId)
     {
         // Check: Hanya admin yang bisa update status

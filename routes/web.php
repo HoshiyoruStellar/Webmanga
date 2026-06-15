@@ -19,6 +19,8 @@ Route::middleware('auth')->group(function () {
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'loginFrontend')->name('login');
     Route::post('/login', 'authenticateFrontend')->name('login.attempt');
+    Route::get('/register', 'registerFrontend')->name('register');
+    Route::post('/register', 'storeFrontend')->name('register.store');
     Route::post('/logout', 'logoutFrontend')->name('logout');
 });
 

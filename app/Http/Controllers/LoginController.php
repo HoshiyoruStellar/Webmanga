@@ -130,7 +130,7 @@ class LoginController extends Controller
         Auth::logout();
         request()->session()->invalidate();
         request()->session()->regenerateToken();
-        return redirect(route('home'))->with('success', '✓ Anda telah logout.');
+        return redirect('/')->with('success', '✓ Anda telah logout.');
     }
 }
 

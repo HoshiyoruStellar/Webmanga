@@ -82,6 +82,7 @@ class OrderController extends Controller
         }
 
         $order = Order::create([
+            'user_id' => auth()->id(),
             'customer_name' => $request->input('customer_name'),
             'order_type' => $request->input('order_type', 'dine_in'),
             'table_number' => $request->input('table_number'),

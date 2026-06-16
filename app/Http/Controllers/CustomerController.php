@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CustomerController extends Controller
 {
@@ -41,6 +42,7 @@ class CustomerController extends Controller
             }
 
             $order = Order::create([
+                'user_id' => Auth::id(),
                 'phone' => $request->input('phone'),
                 'location' => $request->input('location'),
                 'notes' => $request->input('notes'),
@@ -70,8 +72,8 @@ class CustomerController extends Controller
         $totalOrders = 0;
         $processingOrders = 0;
 
-        if ($user && !empty($user->hp)) {
-            $orders = Order::where('phone', $user->hp)
+        if ($user) {
+            $orders = Order::where('user_id', $user->id)
                 ->orderBy('created_at', 'desc')
                 ->get();
 

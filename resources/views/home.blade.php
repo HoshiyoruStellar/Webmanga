@@ -9,9 +9,17 @@
             <div class="hero-box p-5 rounded-4 shadow-sm" style="background: #d7263d; color: #fff;">
                 <h1 class="display-5 fw-bold mb-3">Selamat datang di restoran Jepang modern kami.</h1>
                 <p class="lead mb-4">Nikmati ramen, sushi, dan minuman segar yang diracik dengan cita rasa otentik dan cepat saji.</p>
-                <a href="{{ route('v1.shop') }}" class="btn btn-light btn-lg me-2">Lihat Menu</a>
-                <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg me-2">Masuk Pelanggan</a>
-                <a href="{{ route('register') }}" class="btn btn-light btn-lg">Daftar Pelanggan</a>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('v1.shop') }}" class="btn btn-light btn-lg">Lihat Menu</a>
+                    @guest
+                        <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg">Masuk Pelanggan</a>
+                        <a href="{{ route('register') }}" class="btn btn-light btn-lg">Daftar Pelanggan</a>
+                    @endguest
+                    @auth
+                        <a href="{{ route('order.history') }}" class="btn btn-outline-light btn-lg">Riwayat Pesanan</a>
+                        <span class="btn btn-light btn-lg disabled">Halo, {{ auth()->user()->nama }}</span>
+                    @endauth
+                </div>
             </div>
         </div>
         <div class="col-lg-6">
